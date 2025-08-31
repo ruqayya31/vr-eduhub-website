@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VR EduHub - Immersive Learning Revolution</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --dark: #1f2937;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background: var(--light);
+            overflow-x: hidden;
+        }
+
+        /* Enhanced Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .navbar.scrolled {
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: var(--shadow);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .nav-menu li {
+            position: relative;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-menu a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+
+        .nav-menu a:hover::before,
+        .nav-menu a.active::before {
+            left: 0;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 200px;
+            border: 1px solid var(--border);
+        }
+
+        .nav-menu li:hover .dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown a {
+            display: block;
+            padding: 1rem 1.5rem;
+            border-radius: 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .dropdown a:last-child {
+            border-bottom: none;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 80px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Enhanced Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            color: white;
+            padding: 6rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="1000" height="1000" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(45deg, white, #f0f9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.4rem;
+            margin-bottom: 3rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 6rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-header p {
+            font-size: 1.3rem;
+            color: #64748b;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 3rem 2rem;
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .feature-card p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        /* Subject Pages */
+        .subject-hero {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subject-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 2px,
+                rgba(255,255,255,0.03) 2px,
+                rgba(255,255,255,0.03) 4px
+            );
+            animation: movePattern 20s linear infinite;
+        }
+
+        @keyframes movePattern {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .subject-hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .subject-hero p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        .topics-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 3rem;
+        }
+
+        .topic-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border);
+        }
+
+        .topic-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .topic-thumbnail {
+            height: 250px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .topic-thumbnail::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, 
+                rgba(255,255,255,0.1) 25%, 
+                transparent 25%, 
+                transparent 75%, 
+                rgba(255,255,255,0.1) 75%
+            );
+            background-size: 30px 30px;
+            animation: shimmer 3s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .topic-thumbnail i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .topic-info {
+            padding: 2rem;
+        }
+
+        .topic-info h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .topic-info p {
+            color: #64748b;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .topic-progress {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--accent));
+            border-radius: 10px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: progressGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes progressGlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .topic-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9rem;
+            border-radius: 25px;
+        }
+
+        .btn-vr {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            flex: 1;
+        }
+
+        .btn-quiz {
+            background: var(--light);
+            color: var(--dark);
+            border: 2px solid var(--border);
+            flex: 1;
+        }
+
+        .btn-quiz:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Rating System */
+        .rating-section {
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+        }
+
+        .rating-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stars {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .star {
+            font-size: 1.3rem;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .star:hover,
+        .star.active {
+            color: #fbbf24;
+            transform: scale(1.1);
+        }
+
+        .feedback-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            margin-top: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .feedback-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* About Page */
+        .about-hero {
+            background: linear-gradient(135deg, var(--dark), #374151);
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .about-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .about-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .about-card i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Contact Page */
+        .contact-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin-top: 3rem;
+        }
+
+        .contact-form {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .contact-info {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .contact-info h3 {
+            margin-bottom: 2rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Enhanced Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 3000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 3% auto;
+            width: 95%;
+            max-width: 1000px;
+            border-radius: 20px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: scale(0.9) translateY(-20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            padding: 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .close {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--light);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--dark);
+            transition: all 0.3s ease;
+        }
+
+        .close:hover {
+            background: var(--error);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .vr-viewer {
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vr-viewer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(99, 102, 241, 0.3), transparent);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .vr-controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            justify-content: center;
+        }
+
+        /* Quiz Styling */
+        .quiz-content {
+            background: white;
+            margin: 3% auto;
+            padding: 0;
+            width: 95%;
+            max-width: 800px;
+            border-radius: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .quiz-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .quiz-body {
+            padding: 2rem;
+        }
+
+        .question {
+            background: var(--light);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .question h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+        }
+
+        .options {
+            list-style: none;
+            display: grid;
+            gap: 1rem;
+        }
+
+        .option {
+            padding: 1rem;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background: #f0f9ff;
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        .quiz-result {
+            margin-top: 2rem;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .quiz-result.pass {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #065f46;
+            border: 2px solid var(--success);
+        }
+
+        .quiz-result.fail {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            color: #7f1d1d;
+            border: 2px solid var(--error);
+        }
+
+        /* 3D Background Animation */
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .topics-grid {
+                grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            }
+            
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: white;
+                flex-direction: column;
+                box-shadow: var(--shadow);
+                border-radius: 0 0 15px 15px;
+                padding: 1rem 0;
+            }
+
+            .nav-menu.active {
+                display: flex;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+                background: none;
+                border: none;
+                font-size: 1.5rem;
+                cursor: pointer;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .section-header h2 {
+                font-size: 2.5rem;
+            }
+
+            .topics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Success Animations */
+        .success-checkmark {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--success);
+            color: white;
+            font-size: 1.5rem;
+            line-height: 50px;
+            text-align: center;
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Enhanced Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-vr-cardboard"></i>
+                VR EduHub
+            </div>
+            <ul class="nav-menu" id="nav-menu">
+                <li><a href="#" onclick="showPage('home')" class="nav-link active">Home</a></li>
+                <li><a href="#" onclick="showPage('about')" class="nav-link">About</a></li>
+                <li>
+                    <a href="#" class="nav-link">Subjects <i class="fas fa-chevron-down"></i></a>
+                    <div class="dropdown">
+                        <a href="#" onclick="showPage('science')"><i class="fas fa-flask"></i> Science</a>
+                        <a href="#" onclick="showPage('maths')"><i class="fas fa-calculator"></i> Mathematics</a>
+                        <a href="#" onclick="showPage('history')"><i class="fas fa-landmark"></i> History</a>
+                        <a href="#" onclick="showPage('geography')"><i class="fas fa-globe-americas"></i> Geography</a>
+                    </div>
+                </li>
+                <li><a href="#" onclick="showPage('contact')" class="nav-link">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Home Page -->
+        <div id="home" class="page active">
+            <section class="hero">
+                <div id="hero-bg" class="hero-bg"></div>
+                <div class="hero-content">
+                    <h1>The Future of Learning is Here</h1>
+                    <p>Experience education through cutting-edge virtual reality. Dive deep into Science, Math, History, and Geography like never before.</p>
+                    <div class="hero-buttons">
+                        <a href="#" class="btn btn-primary" onclick="showSubjectMenu()">
+                            <i class="fas fa-play"></i>
+                            Start Learning Now
+                        </a>
+                        <a href="#" class="btn btn-secondary" onclick="showPage('about')">
+                            <i class="fas fa-info-circle"></i>
+                            Learn More
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="features-section">
+                <div class="section-header">
+                    <h2>Why Choose VR EduHub?</h2>
+                    <p>Revolutionary features designed by students, for students</p>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <h3>100% Free Forever</h3>
+                        <p>No hidden fees, no premium tiers. Quality VR education accessible to every student worldwide, created by passionate college students.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <h3>Immersive 360° Content</h3>
+                        <p>State-of-the-art 360-degree videos and interactive VR experiences that transport you directly into your lessons.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3>Smart Progress Tracking</h3>
+                        <p>Advanced analytics track your learning journey across all subjects with detailed insights and personalized recommendations.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-gamepad"></i>
+                        </div>
+                        <h3>Interactive Quizzes</h3>
+                        <p>Engaging, gamified quizzes that reinforce learning with instant feedback and adaptive difficulty levels.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h3>Community Feedback</h3>
+                        <p>Rate, review, and improve content together. Your feedback directly shapes the learning experience for everyone.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h3>Student-Designed</h3>
+                        <p>Built by college students who understand modern learning challenges. Clean, intuitive, and actually usable.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- About Page -->
+        <div id="about" class="page">
+            <section class="about-hero">
+                <div class="hero-content">
+                    <h1>Revolutionizing Education Through VR</h1>
+                    <p>Created by students, for students - making learning immersive and accessible</p>
+                </div>
+            </section>
+            
+            <div class="about-content">
+                <div class="about-grid">
+                    <div class="about-card">
+                        <i class="fas fa-lightbulb"></i>
+                        <h3>Our Vision</h3>
+                        <p>To democratize quality education by making VR learning experiences free and accessible to students worldwide, regardless of their economic background.</p>
+                    </div>
+                    <div class="about-card">
+                        <i class="fas fa-users"></i>
+                        <h3>Our Team</h3>
+                        <p>A diverse group of college students from computer science, education, and design backgrounds working together to innovate learning.</p>
+                    </div>
+                    <div class="about-card">
+                        <i class="fas fa-rocket"></i>
+                        <h3>Our Technology</h3>
+                        <p>Cutting-edge VR technology, 360° video streaming, and interactive 3D content designed for maximum educational impact.</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 4rem; text-align: center;">
+                    <h2>Why VR for Education?</h2>
+                    <p style="font-size: 1.2rem; color: #64748b; max-width: 800px; margin: 2rem auto;">
+                        Research shows that VR learning increases retention rates by up to 90% compared to traditional methods. 
+                        Students can explore ancient civilizations, manipulate molecular structures, and experience historical events firsthand.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Science Page -->
+        <div id="science" class="page">
+            <section class="subject-hero">
+                <div class="hero-content">
+                    <h1><i class="fas fa-atom"></i> Science</h1>
+                    <p>Explore the wonders of science through immersive virtual reality experiences</p>
+                </div>
+            </section>
+            <div class="topics-container">
+                <div class="topics-grid" id="science-topics"></div>
+            </div>
+        </div>
+
+        <!-- Mathematics Page -->
+        <div id="maths" class="page">
+            <section class="subject-hero">
+                <div class="hero-content">
+                    <h1><i class="fas fa-square-root-alt"></i> Mathematics</h1>
+                    <p>Visualize complex mathematical concepts in stunning virtual environments</p>
+                </div>
+            </section>
+            <div class="topics-container">
+                <div class="topics-grid" id="maths-topics"></div>
+            </div>
+        </div>
+
+        <!-- History Page -->
+        <div id="history" class="page">
+            <section class="subject-hero">
+                <div class="hero-content">
+                    <h1><i class="fas fa-scroll"></i> History</h1>
+                    <p>Step back in time and witness historical events as they unfold</p>
+                </div>
+            </section>
+            <div class="topics-container">
+                <div class="topics-grid" id="history-topics"></div>
+            </div>
+        </div>
+
+        <!-- Geography Page -->
+        <div id="geography" class="page">
+            <section class="subject-hero">
+                <div class="hero-content">
+                    <h1><i class="fas fa-mountain"></i> Geography</h1>
+                    <p>Explore Earth's landscapes and natural phenomena in breathtaking detail</p>
+                </div>
+            </section>
+            <div class="topics-container">
+                <div class="topics-grid" id="geography-topics"></div>
+            </div>
+        </div>
+
+        <!-- Contact Page -->
+        <div id="contact" class="page">
+            <div class="contact-container">
+                <div class="section-header">
+                    <h1>Get in Touch</h1>
+                    <p>Have questions, suggestions, or want to contribute? We'd love to hear from you!</p>
+                </div>
+                
+                <div class="contact-grid">
+                    <div class="contact-form">
+                        <h2>Send us a Message</h2>
+                        <form onsubmit="submitContactForm(event)">
+                            <div class="form-group">
+                                <label for="name"><i class="fas fa-user"></i> Full Name</label>
+                                <input type="text" id="name" required placeholder="Enter your full name">
+                            </div>
+                            <div class="form-group">
+                                <label for="email"><i class="fas fa-envelope"></i> Email Address</label>
+                                <input type="email" id="email" required placeholder="your.email@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="subject"><i class="fas fa-tag"></i> Subject</label>
+                                <input type="text" id="subject" required placeholder="What's this about?">
+                            </div>
+                            <div class="form-group">
+                                <label for="message"><i class="fas fa-comment"></i> Message</label>
+                                <textarea id="message" rows="6" required placeholder="Tell us your thoughts, suggestions, or questions..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                <i class="fas fa-paper-plane"></i>
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="contact-info">
+                        <h2>Connect With Us</h2>
+                        <p style="margin-bottom: 2rem; opacity: 0.9;">We're always excited to hear from fellow students and educators!</p>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <strong>Email</strong><br>
+                                hello@vreduhub.com
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-discord"></i>
+                            <div>
+                                <strong>Discord Community</strong><br>
+                                Join our student community
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-github"></i>
+                            <div>
+                                <strong>Open Source</strong><br>
+                                Contribute on GitHub
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <strong>Response Time</strong><br>
+                                Usually within 24 hours
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 2rem; padding: 1.5rem; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                            <h4>Quick Stats</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                                <div style="text-align: center;">
+                                    <div style="font-size: 2rem; font-weight: bold;">50K+</div>
+                                    <div style="font-size: 0.9rem;">Students</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 2rem; font-weight: bold;">200+</div>
+                                    <div style="font-size: 0.9rem;">VR Lessons</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 2rem; font-weight: bold;">95%</div>
+                                    <div style="font-size: 0.9rem;">Satisfaction</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 2rem; font-weight: bold;">24/7</div>
+                                    <div style="font-size: 0.9rem;">Available</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Enhanced VR Viewer Modal -->
+    <div id="vrModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="vrTitle"></h2>
+                <button class="close" onclick="closeVRModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="vr-viewer" id="vrViewer">
+                    <div style="text-align: center; z-index: 2; position: relative;">
+                        <i class="fas fa-vr-cardboard" style="font-size: 4rem; margin-bottom: 1rem;"></i>
+                        <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">Loading VR Experience...</div>
+                        <div class="loading"></div>
+                    </div>
+                </div>
+                <div class="vr-controls">
+                    <button class="btn btn-primary">
+                        <i class="fas fa-play"></i> Play VR
+                    </button>
+                    <button class="btn btn-secondary">
+                        <i class="fas fa-expand"></i> Fullscreen
+                    </button>
+                    <button class="btn btn-secondary">
+                        <i class="fas fa-volume-up"></i> Audio
+                    </button>
+                </div>
+                <div id="vrDescription" style="margin-top: 2rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Quiz Modal -->
+    <div id="quizModal" class="modal">
+        <div class="quiz-content">
+            <div class="quiz-header">
+                <h2 id="quizTitle"></h2>
+                <button class="close" onclick="closeQuizModal()" style="background: rgba(255,255,255,0.2); color: white;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="quiz-body">
+                <div id="quizQuestions"></div>
+                <button class="btn btn-primary" onclick="submitQuiz()" style="width: 100%; margin-top: 2rem;">
+                    <i class="fas fa-check"></i>
+                    Submit Quiz
+                </button>
+                <div id="quizResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced subject data with more detailed topics
+        const subjects = {
+            science: [
+                {
+                    title: "Human Body Systems",
+                    description: "Journey through the circulatory, respiratory, and digestive systems with stunning 3D visualizations and interactive organ exploration.",
+                    progress: 75,
+                    icon: "fas fa-heartbeat",
+                    vrContent: "Explore blood flow through arteries and veins, witness gas exchange in the lungs, and follow food through the digestive tract."
+                },
+                {
+                    title: "Solar System Exploration",
+                    description: "Travel through space and land on different planets while learning about gravitational forces, orbital mechanics, and celestial phenomena.",
+                    progress: 50,
+                    icon: "fas fa-rocket",
+                    vrContent: "Walk on Mars surface, witness Jupiter's storms, and experience zero gravity in stunning 360° environments."
+                },
+                {
+                    title: "Molecular Chemistry",
+                    description: "Witness chemical reactions at the molecular level, manipulate atoms and bonds, and understand chemical processes through hands-on VR experiments.",
+                    progress: 25,
+                    icon: "fas fa-atom",
+                    vrContent: "Build molecules, trigger reactions, and see chemistry come alive in interactive 3D space."
+                },
+                {
+                    title: "Ecosystem Dynamics",
+                    description: "Explore diverse ecosystems from rainforests to coral reefs, understanding food webs, biodiversity, and environmental interactions.",
+                    progress: 0,
+                    icon: "fas fa-leaf",
+                    vrContent: "Dive into coral reefs, walk through rainforest canopies, and witness predator-prey relationships."
+                }
+            ],
+            maths: [
+                {
+                    title: "3D Geometry & Spatial Reasoning",
+                    description: "Manipulate geometric shapes in three-dimensional space, understand volume calculations, and explore complex geometric relationships.",
+                    progress: 60,
+                    icon: "fas fa-cube",
+                    vrContent: "Build and transform 3D shapes, visualize geometric proofs, and solve spatial puzzles in virtual space."
+                },
+                {
+                    title: "Calculus Visualization",
+                    description: "See derivatives and integrals come to life through dynamic 3D graphs, understand rates of change, and explore mathematical functions.",
+                    progress: 40,
+                    icon: "fas fa-chart-area",
+                    vrContent: "Watch functions morph in real-time, visualize limits and derivatives, and interact with mathematical concepts."
+                },
+                {
+                    title: "Statistical Data Analysis",
+                    description: "Explore data visualization techniques, understand probability distributions, and analyze real-world datasets in immersive environments.",
+                    progress: 80,
+                    icon: "fas fa-chart-pie",
+                    vrContent: "Walk through data visualizations, manipulate statistical models, and discover patterns in 3D data spaces."
+                },
+                {
+                    title: "Interactive Algebra",
+                    description: "Solve equations by manipulating virtual objects, understand algebraic relationships, and visualize abstract mathematical concepts.",
+                    progress: 30,
+                    icon: "fas fa-equals",
+                    vrContent: "Balance equations with physical objects, solve puzzles through algebraic manipulation."
+                }
+            ],
+            history: [
+                {
+                    title: "Ancient Egyptian Civilization",
+                    description: "Walk through authentic pyramid chambers, witness mummification processes, and experience daily life in ancient Egypt.",
+                    progress: 90,
+                    icon: "fas fa-monument",
+                    vrContent: "Explore the Great Pyramid interior, witness pharaoh ceremonies, and walk through ancient Egyptian markets."
+                },
+                {
+                    title: "Medieval Castle Life",
+                    description: "Experience medieval society from castle halls to village markets, understanding feudalism, warfare, and daily medieval life.",
+                    progress: 45,
+                    icon: "fas fa-chess-rook",
+                    vrContent: "Attend royal feasts, witness knight tournaments, and explore medieval castle architecture."
+                },
+                {
+                    title: "Industrial Revolution",
+                    description: "Witness the transformation of society through steam engines, factory work, and urban development during the Industrial Revolution.",
+                    progress: 70,
+                    icon: "fas fa-industry",
+                    vrContent: "Work in historical factories, see the first steam locomotives, and experience the birth of modern industry."
+                },
+                {
+                    title: "World War Historical Events",
+                    description: "Experience key moments in world history through immersive recreations of significant battles, speeches, and historical turning points.",
+                    progress: 20,
+                    icon: "fas fa-globe",
+                    vrContent: "Witness historical speeches, experience trench warfare conditions, and understand global conflict impacts."
+                }
+            ],
+            geography: [
+                {
+                    title: "Mountain Formation & Tectonics",
+                    description: "Understand how mountains form through tectonic processes, witness volcanic eruptions, and explore geological time scales.",
+                    progress: 55,
+                    icon: "fas fa-mountain",
+                    vrContent: "Witness continental drift, experience volcanic eruptions, and see mountain formation over millions of years."
+                },
+                {
+                    title: "Ocean Systems & Marine Life",
+                    description: "Dive deep into ocean currents, explore marine ecosystems, and understand how oceans influence global climate patterns.",
+                    progress: 35,
+                    icon: "fas fa-water",
+                    vrContent: "Swim with marine life, follow ocean currents, and explore underwater geological formations."
+                },
+                {
+                    title: "Weather & Climate Patterns",
+                    description: "Experience different weather systems, understand climate formation, and witness the power of natural weather phenomena.",
+                    progress: 85,
+                    icon: "fas fa-cloud-rain",
+                    vrContent: "Fly through storm systems, experience different climate zones, and witness extreme weather events."
+                },
+                {
+                    title: "Continental Drift & Plate Tectonics",
+                    description: "See how continents have moved over geological time, understand plate boundaries, and witness the dynamic Earth.",
+                    progress: 10,
+                    icon: "fas fa-globe-americas",
+                    vrContent: "Watch continents move over millions of years, experience earthquakes, and explore plate boundaries."
+                }
+            ]
+        };
+
+        // Enhanced quiz data with more questions
+        const quizzes = {
+            "Human Body Systems": [
+                {
+                    question: "Which system is responsible for transporting oxygen and nutrients throughout the body?",
+                    options: ["Digestive System", "Circulatory System", "Nervous System", "Skeletal System"],
+                    correct: 1
+                },
+                {
+                    question: "What is the main function of the respiratory system?",
+                    options: ["Digest food", "Exchange oxygen and carbon dioxide", "Pump blood", "Support the body structure"],
+                    correct: 1
+                },
+                {
+                    question: "Which organ is the main pump of the circulatory system?",
+                    options: ["Lungs", "Liver", "Heart", "Kidneys"],
+                    correct: 2
+                }
+            ],
+            "3D Geometry & Spatial Reasoning": [
+                {
+                    question: "How many faces does a cube have?",
+                    options: ["4", "6", "8", "12"],
+                    correct: 1
+                },
+                {
+                    question: "What is the formula for the volume of a sphere?",
+                    options: ["πr²", "4πr²", "4/3πr³", "2πr³"],
+                    correct: 2
+                },
+                {
+                    question: "In a right triangle, what is the relationship between the sides?",
+                    options: ["a + b = c", "a² + b² = c²", "a × b = c", "a ÷ b = c"],
+                    correct: 1
+                }
+            ],
+            "Ancient Egyptian Civilization": [
+                {
+                    question: "What was the primary purpose of Egyptian pyramids?",
+                    options: ["Religious temples", "Royal tombs", "Astronomical observatories", "Defensive structures"],
+                    correct: 1
+                },
+                {
+                    question: "Which river was central to Egyptian civilization?",
+                    options: ["Euphrates", "Tigris", "Nile", "Amazon"],
+                    correct: 2
+                }
+            ]
+        };
+
+        // Application state
+        let currentPage = 'home';
+        let currentSubject = '';
+        let userProgress = {};
+
+        // Navigation functions
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Find and activate current nav link
+            const currentLink = Array.from(document.querySelectorAll('.nav-link')).find(link => 
+                link.onclick && link.onclick.toString().includes(pageId)
+            );
+            if (currentLink) {
+                currentLink.classList.add('active');
+            }
+            
+            currentPage = pageId;
+            
+            // Load subject content if it's a subject page
+            if (subjects[pageId]) {
+                loadSubjectTopics(pageId);
+                currentSubject = pageId;
+            }
+            
+            // Close mobile menu
+            document.getElementById('nav-menu').classList.remove('active');
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showSubjectMenu() {
+            // Show subjects dropdown or navigate to first subject
+            showPage('science');
+        }
+
+        function loadSubjectTopics(subject) {
+            const topicsContainer = document.getElementById(`${subject}-topics`);
+            const topics = subjects[subject];
+            
+            topicsContainer.innerHTML = topics.map((topic, index) => `
+                <div class="topic-card" style="animation-delay: ${index * 0.1}s;">
+                    <div class="topic-thumbnail" onclick="openVRViewer('${topic.title}', '${topic.description}', '${topic.vrContent}')">
+                        <div style="text-align: center; z-index: 2; position: relative;">
+                            <i class="${topic.icon}" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <div style="font-size: 1.2rem; font-weight: 600;">VR Experience Ready</div>
+                            <div style="font-size: 0.9rem; opacity: 0.8; margin-top: 0.5rem;">Click to Enter Virtual World</div>
+                        </div>
+                    </div>
+                    <div class="topic-info">
+                        <h3>${topic.title}</h3>
+                        <p>${topic.description}</p>
+                        
+                        <div class="topic-progress">
+                            <div class="progress-label">
+                                <span><i class="fas fa-trophy"></i> Progress</span>
+                                <span>${topic.progress}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${topic.progress}%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="topic-actions">
+                            <button class="btn btn-vr btn-sm" onclick="openVRViewer('${topic.title}', '${topic.description}', '${topic.vrContent}')">
+                                <i class="fas fa-vr-cardboard"></i>
+                                Launch VR
+                            </button>
+                            <button class="btn btn-quiz btn-sm" onclick="openQuiz('${topic.title}')">
+                                <i class="fas fa-brain"></i>
+                                Take Quiz
+                            </button>
+                        </div>
+                        
+                        <div class="rating-section">
+                            <div class="rating-header">
+                                <span style="font-weight: 600; color: var(--dark);">Rate this topic:</span>
+                                <div class="stars" onclick="rateTopic(event, '${topic.title}')">
+                                    <span class="star" data-rating="1">★</span>
+                                    <span class="star" data-rating="2">★</span>
+                                    <span class="star" data-rating="3">★</span>
+                                    <span class="star" data-rating="4">★</span>
+                                    <span class="star" data-rating="5">★</span>
+                                </div>
+                            </div>
+                            <textarea class="feedback-input" placeholder="Share your thoughts about this VR experience..." data-topic="${topic.title}"></textarea>
+                            <button class="btn btn-secondary btn-sm" onclick="submitFeedback('${topic.title}')" style="margin-top: 1rem;">
+                                <i class="fas fa-paper-plane"></i>
+                                Submit Feedback
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Enhanced VR Viewer
+        function openVRViewer(title, description, vrContent) {
+            document.getElementById('vrTitle').textContent = title;
+            
+            const vrViewer = document.getElementById('vrViewer');
+            vrViewer.innerHTML = `
+                <div style="text-align: center; z-index: 2; position: relative;">
+                    <i class="fas fa-vr-cardboard" style="font-size: 4rem; margin-bottom: 1rem;"></i>
+                    <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">Loading VR Experience...</div>
+                    <div class="loading"></div>
+                </div>
+            `;
+            
+            document.getElementById('vrDescription').innerHTML = `
+                <div style="background: var(--light); padding: 2rem; border-radius: 15px;">
+                    <h3 style="margin-bottom: 1rem; color: var(--dark);"><i class="fas fa-info-circle"></i> About This Experience</h3>
+                    <p style="margin-bottom: 1rem; color: #64748b;">${description}</p>
+                    <div style="background: white; padding: 1.5rem; border-radius: 10px; border-left: 4px solid var(--primary);">
+                        <h4 style="color: var(--primary); margin-bottom: 0.5rem;">VR Experience:</h4>
+                        <p style="color: #64748b;">${vrContent}</p>
+                    </div>
+                    <div style="margin-top: 1rem; padding: 1rem; background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border-radius: 10px;">
+                        <small style="color: var(--primary);"><i class="fas fa-lightbulb"></i> <strong>Pro Tip:</strong> Use a VR headset for the full immersive experience, or explore in 360° mode on your device!</small>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('vrModal').style.display = 'block';
+            
+            // Simulate VR content loading
+            setTimeout(() => {
+                vrViewer.innerHTML = `
+                    <div style="text-align: center; z-index: 2; position: relative;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🌟</div>
+                        <div style="font-size: 1.8rem; font-weight: 600; margin-bottom: 0.5rem;">VR Experience: ${title}</div>
+                        <div style="font-size: 1rem; opacity: 0.8;">360° Interactive Content Loaded</div>
+                        <div style="margin-top: 1rem;">
+                            <i class="fas fa-vr-cardboard" style="font-size: 2rem; color: var(--accent);"></i>
+                        </div>
+                    </div>
+                `;
+            }, 2000);
+        }
+
+        function closeVRModal() {
+            document.getElementById('vrModal').style.display = 'none';
+        }
+
+        // Enhanced Quiz System
+        function openQuiz(topicTitle) {
+            const quiz = quizzes[topicTitle];
+            if (!quiz) {
+                showNotification('Quiz coming soon for this topic!', 'info');
+                return;
+            }
+            
+            document.getElementById('quizTitle').innerHTML = `<i class="fas fa-brain"></i> ${topicTitle} Quiz`;
+            const questionsContainer = document.getElementById('quizQuestions');
+            
+            questionsContainer.innerHTML = quiz.map((q, index) => `
+                <div class="question" style="animation-delay: ${index * 0.1}s;">
+                    <h3><span style="background: var(--primary); color: white; padding: 0.3rem 0.8rem; border-radius: 50%; margin-right: 1rem; font-size: 0.9rem;">${index + 1}</span>${q.question}</h3>
+                    <div class="options" style="margin-top: 1rem;">
+                        ${q.options.map((option, optIndex) => `
+                            <div class="option" onclick="selectOption(${index}, ${optIndex})" data-question="${index}" data-option="${optIndex}">
+                                <input type="radio" name="q${index}" value="${optIndex}" style="display: none;">
+                                <i class="fas fa-circle" style="font-size: 0.7rem; opacity: 0.5;"></i>
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('quizResult').innerHTML = '';
+            document.getElementById('quizModal').style.display = 'block';
+        }
+
+        function selectOption(questionIndex, optionIndex) {
+            // Remove previous selections for this question
+            document.querySelectorAll(`[data-question="${questionIndex}"]`).forEach(opt => {
+                opt.classList.remove('selected');
+                opt.querySelector('i').className = 'fas fa-circle';
+            });
+            
+            // Select current option
+            const selectedOption = document.querySelector(`[data-question="${questionIndex}"][data-option="${optionIndex}"]`);
+            selectedOption.classList.add('selected');
+            selectedOption.querySelector('i').className = 'fas fa-check-circle';
+            
+            // Update hidden radio button
+            document.querySelector(`input[name="q${questionIndex}"][value="${optionIndex}"]`).checked = true;
+        }
+
+        function submitQuiz() {
+            const topicTitle = document.getElementById('quizTitle').textContent.replace(' Quiz', '').replace('🧠 ', '');
+            const quiz = quizzes[topicTitle];
+            let score = 0;
+            let answered = 0;
+            
+            quiz.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                if (selected) {
+                    answered++;
+                    if (parseInt(selected.value) === q.correct) {
+                        score++;
+                    }
+                }
+            });
+            
+            if (answered < quiz.length) {
+                showNotification('Please answer all questions before submitting!', 'warning');
+                return;
+            }
+            
+            const percentage = Math.round((score / quiz.length) * 100);
+            const resultDiv = document.getElementById('quizResult');
+            
+            if (percentage >= 70) {
+                resultDiv.className = 'quiz-result pass';
+                resultDiv.innerHTML = `
+                    <div class="success-checkmark"><i class="fas fa-trophy"></i></div>
+                    <h3 style="margin: 1rem 0;">Excellent Work! 🎉</h3>
+                    <p style="font-size: 1.2rem; margin-bottom: 1rem;">Score: ${score}/${quiz.length} (${percentage}%)</p>
+                    <p>Outstanding! You've mastered this topic. Your progress has been updated.</p>
+                `;
+                // Update progress
+                updateTopicProgress(topicTitle, 100);
+            } else {
+                resultDiv.className = 'quiz-result fail';
+                resultDiv.innerHTML = `
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">📚</div>
+                    <h3 style="margin-bottom: 1rem;">Keep Learning!</h3>
+                    <p style="font-size: 1.2rem; margin-bottom: 1rem;">Score: ${score}/${quiz.length} (${percentage}%)</p>
+                    <p>Review the VR content and try again. You're getting there!</p>
+                `;
+            }
+        }
+
+        function closeQuizModal() {
+            document.getElementById('quizModal').style.display = 'none';
+        }
+
+        // Enhanced Rating System
+        function rateTopic(event, topicTitle) {
+            if (event.target.classList.contains('star')) {
+                const stars = event.currentTarget.querySelectorAll('.star');
+                const rating = parseInt(event.target.dataset.rating);
+                
+                stars.forEach((star, index) => {
+                    if (index < rating) {
+                        star.classList.add('active');
+                    } else {
+                        star.classList.remove('active');
+                    }
+                });
+                
+                showNotification(`Thanks for rating "${topicTitle}" ${rating} stars!`, 'success');
+            }
+        }
+
+        function submitFeedback(topicTitle) {
+            const feedbackInput = document.querySelector(`[data-topic="${topicTitle}"]`);
+            const feedback = feedbackInput.value.trim();
+            
+            if (feedback.length < 10) {
+                showNotification('Please provide more detailed feedback (at least 10 characters)', 'warning');
+                return;
+            }
+            
+            // Simulate feedback submission
+            showNotification('Thank you for your feedback! It helps us improve the platform.', 'success');
+            feedbackInput.value = '';
+        }
+
+        // Progress tracking
+        function updateTopicProgress(topicTitle, newProgress) {
+            Object.keys(subjects).forEach(subject => {
+                const topic = subjects[subject].find(t => t.title === topicTitle);
+                if (topic && newProgress > topic.progress) {
+                    topic.progress = newProgress;
+                    // Refresh the current subject page if it's active
+                    if (currentSubject) {
+                        loadSubjectTopics(currentSubject);
+                    }
+                }
+            });
+            
+            // Store in userProgress
+            userProgress[topicTitle] = newProgress;
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            // Remove existing notifications
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 2rem;
+                background: ${type === 'success' ? 'var(--success)' : type === 'warning' ? 'var(--warning)' : type === 'error' ? 'var(--error)' : 'var(--primary)'};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 10px;
+                box-shadow: var(--shadow-lg);
+                z-index: 4000;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+                max-width: 300px;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            `;
+            
+            const icon = type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : type === 'error' ? 'times-circle' : 'info-circle';
+            notification.innerHTML = `<i class="fas fa-${icon}"></i> ${message}`;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Auto remove
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            document.getElementById('nav-menu').classList.toggle('active');
+        }
+
+        // Contact form submission
+        function submitContactForm(event) {
+            event.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+            
+            // Show loading state
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<div class="loading"></div> Sending...';
+            submitBtn.disabled = true;
+            
+            // Simulate form submission
+            setTimeout(() => {
+                showNotification(`Thank you ${name}! Your message has been received. We'll respond within 24 hours.`, 'success');
+                event.target.reset();
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 2000);
+        }
+
+        // Enhanced Three.js background for hero
+        function initHeroBackground() {
+            const container = document.getElementById('hero-bg');
+            if (!container) return;
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+
+            // Create floating geometric shapes
+            const geometries = [
+                new THREE.BoxGeometry(1, 1, 1),
+                new THREE.SphereGeometry(0.7, 16, 16),
+                new THREE.ConeGeometry(0.7, 1.5, 8),
+                new THREE.OctahedronGeometry(0.8)
+            ];
+            
+            const materials = [
+                new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.3, wireframe: true }),
+                new THREE.MeshBasicMaterial({ color: 0xec4899, transparent: true, opacity: 0.3, wireframe: true }),
+                new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.3, wireframe: true })
+            ];
+            
+            const meshes = [];
+            
+            for (let i = 0; i < 15; i++) {
+                const geometry = geometries[Math.floor(Math.random() * geometries.length)];
+                const material = materials[Math.floor(Math.random() * materials.length)];
+                const mesh = new THREE.Mesh(geometry, material);
+                
+                mesh.position.x = (Math.random() - 0.5) * 20;
+                mesh.position.y = (Math.random() - 0.5) * 20;
+                mesh.position.z = (Math.random() - 0.5) * 20;
+                
+                mesh.rotation.x = Math.random() * Math.PI;
+                mesh.rotation.y = Math.random() * Math.PI;
+                
+                scene.add(mesh);
+                meshes.push(mesh);
+            }
+            
+            camera.position.z = 10;
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                meshes.forEach((mesh, index) => {
+                    mesh.rotation.x += 0.005 + index * 0.001;
+                    mesh.rotation.y += 0.005 + index * 0.001;
+                    mesh.position.y += Math.sin(Date.now() * 0.001 + index) * 0.01;
+                });
+                
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // Handle resize
+            window.addEventListener('resize', () => {
+                if (container.offsetWidth > 0) {
+                    camera.aspect = container.offsetWidth / container.offsetHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(container.offsetWidth, container.offsetHeight);
+                }
+            });
+        }
+
+        // Navbar scroll effect
+        function handleNavbarScroll() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        }
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize home page
+            showPage('home');
+            
+            // Initialize 3D background
+            setTimeout(initHeroBackground, 500);
+            
+            // Add scroll listener for navbar
+            window.addEventListener('scroll', handleNavbarScroll);
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', function(event) {
+                const vrModal = document.getElementById('vrModal');
+                const quizModal = document.getElementById('quizModal');
+                
+                if (event.target === vrModal) {
+                    closeVRModal();
+                }
+                if (event.target === quizModal) {
+                    closeQuizModal();
+                }
+            });
+            
+            // Initialize sample user progress
+            userProgress = {
+                'Human Body Systems': 75,
+                'Solar System Exploration': 50,
+                '3D Geometry & Spatial Reasoning': 60,
+                'Ancient Egyptian Civilization': 90,
+                'Statistical Data Analysis': 80,
+                'Weather & Climate Patterns': 85
+            };
+            
+            // Show welcome notification
+            setTimeout(() => {
+                showNotification('Welcome to VR EduHub! Start exploring immersive learning.', 'success');
+            }, 1000);
+        });
+
+        // Smooth scrolling for anchor links
+        document.addEventListener('click', function(e) {
+            if (e.target.tagName === 'A' && e.target.getAttribute('href') && e.target.getAttribute('href').startsWith('#')) {
+                e.preventDefault();
+                const target = document.querySelector(e.target.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            }
+        });
+
+        // Enhanced animations on scroll
+        function animateOnScroll() {
+            const elements = document.querySelectorAll('.feature-card, .topic-card, .about-card');
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }
+            });
+        }
+
+        window.addEventListener('scroll', animateOnScroll);
+
+        // Initialize animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const animatedElements = document.querySelectorAll('.feature-card, .topic-card, .about-card');
+            animatedElements.forEach(element => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(20px)';
+                element.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+            });
+            
+            // Trigger initial animation check
+            setTimeout(animateOnScroll, 100);
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeVRModal();
+                closeQuizModal();
+            }
+        });
+
+        // Performance optimization
+        let ticking = false;
+        function requestTick() {
+            if (!ticking) {
+                requestAnimationFrame(updateAnimations);
+                ticking = true;
+            }
+        }
+
+        function updateAnimations() {
+            // Update scroll-based animations
+            handleNavbarScroll();
+            animateOnScroll();
+            ticking = false;
+        }
+
+        window.addEventListener('scroll', requestTick);
+    </script>
+</body>
+</html>
